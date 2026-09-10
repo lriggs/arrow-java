@@ -1,0 +1,30 @@
+name: preBuild
+runs:
+  using: composite
+  steps:
+    - name: Provide a real user for the mavenBuild container
+      shell: bash
+      run: |
+        # fake passwd/group entry for container UID 1000, mounted in config.yaml, needed for tests
+        printf 'maven:x:1000:1000:CI Build User:/tmp:/bin/bash\n' > /tmp/arrow-ci-passwd
+        printf 'maven:x:1000:\n' > /tmp/arrow-ci-group
+        cat /tmp/arrow-ci-passwd
+
+    - name: Write maven.config for CI
+      shell: bash
+      run: |
+        printf -- "-Parrow-jni,arrow-c-data\n-T1.5C\n-Darrow.cpp.build.dir=${GITHUB_WORKSPACE}/dist\n-Darrow.c.jni.dist.dir=${GITHUB_WORKSPACE}/dist\n" > .mvn/maven.config
+        cat .mvn/maven.config
+
+    - name: Cache Maven local repo
+      uses: actions/cache@v4
+      with:
+        path: .m2
+        key: maven-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-
+
+    - name: Download JNI artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: jni-libs-${{ runner.arch }}
+        path: dist
