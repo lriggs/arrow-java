@@ -15,7 +15,7 @@ on:
 
 jobs:
   arrow:
-    runs-on: [ self-hosted, solinas-xlarge ]
+    runs-on: [ self-hosted, solinas-medium ]
     container: public.int.repositories.cloud.sap/maven:3.8-sapmachine-17
     steps:
       - name: Install dependencies
