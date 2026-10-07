@@ -135,7 +135,7 @@ jobs:
       contents: write
       id-token: write
     with:
-      runs-on: '[ "self-hosted", "sugar-runner" ]'
+      runs-on: '[ "self-hosted", "solinas-medium" ]'
       extensibility-enabled: true
       checkout-submodules: true
 
