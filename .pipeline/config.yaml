@@ -14,6 +14,9 @@ stages:
     # Secret rotation handled by Hyperspace Portal, enabling it back might cause unintended behavior
     vaultRotateSecretId: false
 steps:
+  artifactPrepareVersion:
+    versioningType: 'cloud_noTag'
+    includeCommitId: false
   sapCallStagingService:
     url: 'https://staging.repositories.cloud.sap/stage/api'
     profile: 'group-sap-dremio-devops-test-project-default'
