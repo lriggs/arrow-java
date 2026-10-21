@@ -1,8 +1,8 @@
 general:
   buildTool: 'maven'
   productiveBranch: 'dremio_27.0_23_19'
-  vaultPath: 'piper/sap-project-dremio-devops-test'
-  vaultBasePath: 'piper/sap-project-dremio-devops-test'
+  vaultPath: 'piper/sap-project-dremio'
+  vaultBasePath: 'piper/sap-project-dremio'
   vaultPipelineName: 'arrow-java'
   vaultServerUrl: 'https://vault.tools.sap'
   vaultNamespace: 'ies/hyperspace/pipelines'
@@ -19,9 +19,14 @@ steps:
     includeCommitId: false
   sapCallStagingService:
     url: 'https://staging.repositories.cloud.sap/stage/api'
-    profile: 'group-sap-dremio-devops-test-project-default'
+    profile: 'group-sap-dremio-project-default'
   sapCumulusUpload:
-    pipelineId: '2fc6166e-a867-465d-8a25-d58741e58ada'
+    # TODO(final-home): replace with the arrow-java pipelineId provisioned by the
+    # Hyperspace portal for dremio/arrow-java. The devops-test value was
+    # '2fc6166e-a867-465d-8a25-d58741e58ada'; pipelineIds are unique per repo
+    # and must NOT be reused/fabricated. Placeholder below will fail Cumulus
+    # upload until replaced.
+    pipelineId: 'REPLACE_WITH_PORTAL_PROVISIONED_PIPELINE_ID'
   mavenBuild:
     dockerImage: maven:3.8-sapmachine-17
     m2Path: .m2

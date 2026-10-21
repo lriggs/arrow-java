@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       arrow-ref:
-        description: "Branch, tag, or SHA of dremio-temp/arrow to clone"
+        description: "Branch, tag, or SHA of dremio/arrow to clone"
         required: true
         default: "dremio_27.0_23_19"
         type: string
@@ -55,12 +55,12 @@ jobs:
         with:
           app-id: 3028
           private-key: ${{ secrets.GH_READER_PEM }}
-          owner: dremio-temp
+          owner: dremio
 
-      - name: Checkout dremio-temp/arrow
+      - name: Checkout dremio/arrow
         uses: actions/checkout@v4
         with:
-          repository: dremio-temp/arrow
+          repository: dremio/arrow
           github-server-url: https://github.tools.sap
           token: ${{ steps.app-token.outputs.token }}
           ref: ${{ github.event.inputs.arrow-ref || 'dremio_27.0_23_19' }}
@@ -168,12 +168,12 @@ jobs:
         with:
           app-id: 3028
           private-key: ${{ secrets.GH_READER_PEM }}
-          owner: dremio-temp
+          owner: dremio
 
-      - name: Checkout dremio-temp/arrow
+      - name: Checkout dremio/arrow
         uses: actions/checkout@v4
         with:
-          repository: dremio-temp/arrow
+          repository: dremio/arrow
           github-server-url: https://github.tools.sap
           token: ${{ steps.app-token.outputs.token }}
           ref: ${{ github.event.inputs.arrow-ref || 'dremio_27.0_23_19' }}
