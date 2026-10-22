@@ -1,0 +1,21 @@
+general:
+  buildTool: 'maven'
+  productiveBranch: 'dremio_27.0_23_19'
+  vaultPath: 'piper/sap-project-dremio'
+  vaultBasePath: 'piper/sap-project-dremio'
+  vaultPipelineName: '01m5jrtqb5zjh743ffxyr4gf4y'
+  vaultServerUrl: 'https://vault.tools.sap'
+  vaultNamespace: 'ies/hyperspace/pipelines'
+  nativeBuild: true
+stages:
+  Release:
+    sapDownloadArtifact: false
+  Post:
+    # Secret rotation handled by Hyperspace Portal, enabling it back might cause unintended behavior
+    vaultRotateSecretId: false
+steps:
+  sapCallStagingService:
+    url: 'https://staging.repositories.cloud.sap/stage/api'
+    profile: 'group-sap-dremio-project-default'
+  sapCumulusUpload:
+    pipelineId: '4208f724-3fa0-4328-9247-998c52651260'
