@@ -53,8 +53,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@v2
         with:
-          app-id: 3028
-          private-key: ${{ secrets.GH_READER_PEM }}
+          app-id: 3526
+          private-key: ${{ secrets.GH_READER_APP }}
           owner: dremio
 
       - name: Checkout dremio/arrow
@@ -166,8 +166,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@v2
         with:
-          app-id: 3028
-          private-key: ${{ secrets.GH_READER_PEM }}
+          app-id: 3526
+          private-key: ${{ secrets.GH_READER_APP }}
           owner: dremio
 
       - name: Checkout dremio/arrow

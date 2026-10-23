@@ -3,7 +3,7 @@ general:
   productiveBranch: 'dremio_27.0_23_19'
   vaultPath: 'piper/sap-project-dremio'
   vaultBasePath: 'piper/sap-project-dremio'
-  vaultPipelineName: '01m5jrtqb5zjh743ffxyr4gf4y'
+  vaultPipelineName: 'arrow-java'
   vaultServerUrl: 'https://vault.tools.sap'
   vaultNamespace: 'ies/hyperspace/pipelines'
   nativeBuild: true
@@ -14,8 +14,19 @@ stages:
     # Secret rotation handled by Hyperspace Portal, enabling it back might cause unintended behavior
     vaultRotateSecretId: false
 steps:
+  artifactPrepareVersion:
+    versioningType: 'cloud_noTag'
+    includeCommitId: false
   sapCallStagingService:
     url: 'https://staging.repositories.cloud.sap/stage/api'
     profile: 'group-sap-dremio-project-default'
   sapCumulusUpload:
-    pipelineId: '4208f724-3fa0-4328-9247-998c52651260'
+    pipelineId: '8b4542de-16bd-42b5-982d-f4f185f0d7c5'
+  mavenBuild:
+    dockerImage: maven:3.8-sapmachine-17
+    m2Path: .m2
+    dockerEnvVars:
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+    dockerOptions:
+      - "-v /tmp/arrow-ci-passwd:/etc/passwd:ro"
+      - "-v /tmp/arrow-ci-group:/etc/group:ro"
