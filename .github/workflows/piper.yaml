@@ -124,7 +124,7 @@ jobs:
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3
         with:
-          name: jni-libs-${{ runner.arch }}
+          name: jni-libs-linux-x86_64
           path: ${{ github.workspace }}/dist
 
   arrow-arm:
@@ -237,7 +237,7 @@ jobs:
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3
         with:
-          name: jni-libs-${{ runner.arch }}
+          name: jni-libs-linux-aarch_64
           path: ${{ github.workspace }}/dist
 
   piper:

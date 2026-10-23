@@ -23,14 +23,14 @@ runs:
         key: maven-${{ hashFiles('**/pom.xml') }}
         restore-keys: maven-
 
-    - name: Download JNI artifacts (X64)
+    - name: Download JNI artifacts
       uses: actions/download-artifact@v3
       with:
-        name: jni-libs-X64
+        name: jni-libs-linux-x86_64
         path: dist
 
-    - name: Download JNI artifacts (ARM64)
+    - name: Download Linux ARM64 JNI artifacts
       uses: actions/download-artifact@v3
       with:
-        name: jni-libs-ARM64
+        name: jni-libs-linux-aarch_64
         path: dist
