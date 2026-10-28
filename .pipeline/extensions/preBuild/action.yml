@@ -23,14 +23,30 @@ runs:
         key: maven-${{ hashFiles('**/pom.xml') }}
         restore-keys: maven-
 
-    - name: Download JNI artifacts
+    - name: Download x86_64 JNI artifacts
       uses: actions/download-artifact@v3
       with:
         name: jni-libs-linux-x86_64
-        path: dist
+        path: dist-x86_64
 
     - name: Download Linux ARM64 JNI artifacts
       uses: actions/download-artifact@v3
       with:
         name: jni-libs-linux-aarch_64
-        path: dist
+        path: dist-aarch_64
+
+    - name: Merge and verify JNI artifacts
+      shell: bash
+      run: |
+        mkdir -p dist
+        cp -a dist-x86_64/. dist/
+        cp -a dist-aarch_64/. dist/
+
+        test -s dist/arrow_cdata_jni/x86_64/libarrow_cdata_jni.so
+        test -s dist/arrow_dataset_jni/x86_64/libarrow_dataset_jni.so
+        test -s dist/arrow_orc_jni/x86_64/libarrow_orc_jni.so
+        test -s dist/gandiva_jni/x86_64/libgandiva_jni.so
+        test -s dist/arrow_cdata_jni/aarch_64/libarrow_cdata_jni.so
+        test -s dist/arrow_dataset_jni/aarch_64/libarrow_dataset_jni.so
+        test -s dist/arrow_orc_jni/aarch_64/libarrow_orc_jni.so
+        test -s dist/gandiva_jni/aarch_64/libgandiva_jni.so

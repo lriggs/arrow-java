@@ -15,7 +15,7 @@ on:
 
 jobs:
   arrow:
-    runs-on: [ self-hosted, solinas-medium ]
+    runs-on: [ self-hosted, solinas-medium, X64 ]
     container: public.int.repositories.cloud.sap/maven:3.8-sapmachine-17
     steps:
       - name: Install dependencies
@@ -110,16 +110,25 @@ jobs:
         env:
           VCPKG_ROOT: /opt/vcpkg
           VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-          VCPKG_DEFAULT_TRIPLET: ${{ runner.arch == 'ARM64' && 'arm64-linux-static-release' || 'amd64-linux-static-release' }}
+          VCPKG_DEFAULT_TRIPLET: amd64-linux-static-release
           VCPKG_OVERLAY_TRIPLETS: ${{ github.workspace }}/arrow/ci/vcpkg
           FLEX: /usr/bin/flex
           BISON: /usr/bin/bison
         run: |
+          test "$(uname -m)" = x86_64
           $GITHUB_WORKSPACE/ci/scripts/jni_manylinux_build.sh \
             $GITHUB_WORKSPACE \
             $GITHUB_WORKSPACE/arrow \
             $GITHUB_WORKSPACE/build \
             $GITHUB_WORKSPACE/dist
+
+      - name: Verify x86_64 JNI artifacts
+        shell: bash
+        run: |
+          test -s dist/arrow_cdata_jni/x86_64/libarrow_cdata_jni.so
+          test -s dist/arrow_dataset_jni/x86_64/libarrow_dataset_jni.so
+          test -s dist/arrow_orc_jni/x86_64/libarrow_orc_jni.so
+          test -s dist/gandiva_jni/x86_64/libgandiva_jni.so
 
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3
@@ -223,16 +232,25 @@ jobs:
         env:
           VCPKG_ROOT: /opt/vcpkg
           VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-          VCPKG_DEFAULT_TRIPLET: ${{ runner.arch == 'ARM64' && 'arm64-linux-static-release' || 'amd64-linux-static-release' }}
+          VCPKG_DEFAULT_TRIPLET: arm64-linux-static-release
           VCPKG_OVERLAY_TRIPLETS: ${{ github.workspace }}/arrow/ci/vcpkg
           FLEX: /usr/bin/flex
           BISON: /usr/bin/bison
         run: |
+          test "$(uname -m)" = aarch64
           $GITHUB_WORKSPACE/ci/scripts/jni_manylinux_build.sh \
             $GITHUB_WORKSPACE \
             $GITHUB_WORKSPACE/arrow \
             $GITHUB_WORKSPACE/build \
             $GITHUB_WORKSPACE/dist
+
+      - name: Verify ARM64 JNI artifacts
+        shell: bash
+        run: |
+          test -s dist/arrow_cdata_jni/aarch_64/libarrow_cdata_jni.so
+          test -s dist/arrow_dataset_jni/aarch_64/libarrow_dataset_jni.so
+          test -s dist/arrow_orc_jni/aarch_64/libarrow_orc_jni.so
+          test -s dist/gandiva_jni/aarch_64/libgandiva_jni.so
 
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3
