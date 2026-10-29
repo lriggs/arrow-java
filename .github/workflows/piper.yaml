@@ -15,7 +15,19 @@ on:
 
 jobs:
   arrow:
-    runs-on: [ self-hosted, solinas-medium, X64 ]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            label: X64
+            triplet: amd64-linux-static-release
+            uname: x86_64
+          - arch: aarch_64
+            label: ARM64
+            triplet: arm64-linux-static-release
+            uname: aarch64
+    runs-on: [ self-hosted, solinas-medium, "${{ matrix.label }}" ]
     container: public.int.repositories.cloud.sap/maven:3.8-sapmachine-17
     steps:
       - name: Install dependencies
@@ -90,15 +102,15 @@ jobs:
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
         with:
           path: /opt/vcpkg/installed
-          key: vcpkg-installed-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-linux-static-release-${{ hashFiles('arrow/ci/vcpkg/**') }}
-          restore-keys: vcpkg-installed-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-linux-static-release-
+          key: vcpkg-installed-${{ matrix.arch }}-${{ matrix.triplet }}-${{ hashFiles('arrow/ci/vcpkg/**') }}
+          restore-keys: vcpkg-installed-${{ matrix.arch }}-${{ matrix.triplet }}-
 
       - name: Cache ccache
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
         with:
           path: ccache
-          key: jni-linux-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-${{ hashFiles('arrow/cpp/**') }}
-          restore-keys: jni-linux-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-
+          key: jni-linux-${{ matrix.arch }}-${{ hashFiles('arrow/cpp/**') }}
+          restore-keys: jni-linux-${{ matrix.arch }}-
 
       - name: Setup Python 3.11
         run: |
@@ -110,156 +122,34 @@ jobs:
         env:
           VCPKG_ROOT: /opt/vcpkg
           VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-          VCPKG_DEFAULT_TRIPLET: amd64-linux-static-release
+          VCPKG_DEFAULT_TRIPLET: ${{ matrix.triplet }}
           VCPKG_OVERLAY_TRIPLETS: ${{ github.workspace }}/arrow/ci/vcpkg
           FLEX: /usr/bin/flex
           BISON: /usr/bin/bison
         run: |
-          test "$(uname -m)" = x86_64
+          test "$(uname -m)" = "${{ matrix.uname }}"
           $GITHUB_WORKSPACE/ci/scripts/jni_manylinux_build.sh \
             $GITHUB_WORKSPACE \
             $GITHUB_WORKSPACE/arrow \
             $GITHUB_WORKSPACE/build \
             $GITHUB_WORKSPACE/dist
 
-      - name: Verify x86_64 JNI artifacts
+      - name: Verify JNI artifacts
         shell: bash
         run: |
-          test -s dist/arrow_cdata_jni/x86_64/libarrow_cdata_jni.so
-          test -s dist/arrow_dataset_jni/x86_64/libarrow_dataset_jni.so
-          test -s dist/arrow_orc_jni/x86_64/libarrow_orc_jni.so
-          test -s dist/gandiva_jni/x86_64/libgandiva_jni.so
+          test -s dist/arrow_cdata_jni/${{ matrix.arch }}/libarrow_cdata_jni.so
+          test -s dist/arrow_dataset_jni/${{ matrix.arch }}/libarrow_dataset_jni.so
+          test -s dist/arrow_orc_jni/${{ matrix.arch }}/libarrow_orc_jni.so
+          test -s dist/gandiva_jni/${{ matrix.arch }}/libgandiva_jni.so
 
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3
         with:
-          name: jni-libs-linux-x86_64
-          path: ${{ github.workspace }}/dist
-
-  arrow-arm:
-    runs-on: [ self-hosted, solinas-medium, ARM64 ]
-    container: public.int.repositories.cloud.sap/maven:3.8-sapmachine-17
-    steps:
-      - name: Install dependencies
-        run: |
-          apt-get update && apt-get install -y \
-            build-essential git curl wget patch \
-            autoconf flex bison \
-            python3 ninja-build ccache \
-            libssl-dev libcurl4-openssl-dev \
-            llvm-dev clang \
-            libboost-dev \
-            liblz4-dev \
-            openjdk-17-jdk \
-            perl \
-            zip unzip tar pkg-config
-          curl -LsSf https://astral.sh/uv/0.12.9/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install CMake
-        run: |
-          CMAKE_VERSION=3.31.6
-          case "$(uname -m)" in
-            x86_64) CMAKE_ARCH=linux-x86_64 ;;
-            aarch64) CMAKE_ARCH=linux-aarch64 ;;
-            *) echo "Unsupported arch: $(uname -m)"; exit 1 ;;
-          esac
-          curl -fsSL "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-${CMAKE_ARCH}.tar.gz" \
-            | tar -xz -C /usr/local --strip-components=1
-          cmake --version
-
-      - name: Checkout arrow-java
-        uses: actions/checkout@v4
-
-      - name: Get GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: 3526
-          private-key: ${{ secrets.GH_READER_APP }}
-          owner: dremio
-
-      - name: Checkout dremio/arrow
-        uses: actions/checkout@v4
-        with:
-          repository: dremio/arrow
-          github-server-url: https://github.tools.sap
-          token: ${{ steps.app-token.outputs.token }}
-          ref: ${{ github.event.inputs.arrow-ref || 'dremio_27.0_23_19' }}
-          path: arrow
-
-      - name: Install vcpkg
-        run: |
-          curl -fsSL https://github.com/microsoft/vcpkg/archive/refs/tags/2025.09.17.tar.gz | tar -xz -C /opt
-          mv /opt/vcpkg-2025.09.17 /opt/vcpkg
-          /opt/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          ln -sf /opt/vcpkg/vcpkg /usr/local/bin/vcpkg
-          ln -sf $GITHUB_WORKSPACE/arrow /arrow
-
-      - name: Export Actions cache env for vcpkg binary caching
-        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
-        with:
-          script: |
-            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL)
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN)
-
-      - name: Prepare ccache
-        run: |
-          echo "CCACHE_DIR=${PWD}/ccache" >> ${GITHUB_ENV}
-
-      - name: Cache vcpkg installed
-        id: cache-vcpkg-installed
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
-        with:
-          path: /opt/vcpkg/installed
-          key: vcpkg-installed-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-linux-static-release-${{ hashFiles('arrow/ci/vcpkg/**') }}
-          restore-keys: vcpkg-installed-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-linux-static-release-
-
-      - name: Cache ccache
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
-        with:
-          path: ccache
-          key: jni-linux-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-${{ hashFiles('arrow/cpp/**') }}
-          restore-keys: jni-linux-${{ runner.arch == 'ARM64' && 'arm64' || 'amd64' }}-
-
-      - name: Setup Python 3.11
-        run: |
-          uv python install 3.11
-          uv venv --python 3.11 --seed /tmp/archery-venv
-          echo "/tmp/archery-venv/bin" >> $GITHUB_PATH
-
-      - name: Build Arrow C++ JNI
-        env:
-          VCPKG_ROOT: /opt/vcpkg
-          VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-          VCPKG_DEFAULT_TRIPLET: arm64-linux-static-release
-          VCPKG_OVERLAY_TRIPLETS: ${{ github.workspace }}/arrow/ci/vcpkg
-          FLEX: /usr/bin/flex
-          BISON: /usr/bin/bison
-        run: |
-          test "$(uname -m)" = aarch64
-          $GITHUB_WORKSPACE/ci/scripts/jni_manylinux_build.sh \
-            $GITHUB_WORKSPACE \
-            $GITHUB_WORKSPACE/arrow \
-            $GITHUB_WORKSPACE/build \
-            $GITHUB_WORKSPACE/dist
-
-      - name: Verify ARM64 JNI artifacts
-        shell: bash
-        run: |
-          test -s dist/arrow_cdata_jni/aarch_64/libarrow_cdata_jni.so
-          test -s dist/arrow_dataset_jni/aarch_64/libarrow_dataset_jni.so
-          test -s dist/arrow_orc_jni/aarch_64/libarrow_orc_jni.so
-          test -s dist/gandiva_jni/aarch_64/libgandiva_jni.so
-
-      - name: Upload JNI artifacts
-        uses: actions/upload-artifact@v3
-        with:
-          name: jni-libs-linux-aarch_64
+          name: jni-libs-linux-${{ matrix.arch }}
           path: ${{ github.workspace }}/dist
 
   piper:
-    needs: [ arrow, arrow-arm ]
+    needs: [ arrow ]
     uses: "project-piper/piper-pipeline-github/.github/workflows/sap-piper-workflow.yml@v1"
     secrets: inherit
     permissions:
