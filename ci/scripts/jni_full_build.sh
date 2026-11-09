@@ -32,7 +32,7 @@ dist_dir="$(cd "${dist_dir}" && pwd)"
 github_actions_group_end
 
 github_actions_group_begin "Clear old artifacts"
-# Ensure that there is no old artifacts inside the maven repository
+### Ensure that there is no old artifacts inside the maven repository
 maven_repo=~/.m2/repository/org/apache/arrow
 if [ -d "$maven_repo" ]; then
   find "$maven_repo" \
@@ -43,9 +43,9 @@ fi
 github_actions_group_end
 
 github_actions_group_begin "Generate dummy GPG key"
-# Generate dummy GPG key for -Papache-release.
-# -Papache-release generates signs (*.asc) of artifacts.
-# We don't use these signs in our release process.
+### Generate dummy GPG key for -Papache-release.
+### -Papache-release generates signs (*.asc) of artifacts.
+### We don't use these signs in our release process.
 (
   echo "Key-Type: RSA"
   echo "Key-Length: 4096"
@@ -58,11 +58,13 @@ github_actions_group_end
 
 pushd "${source_dir}"
 github_actions_group_begin "Build .jar"
-# build the entire project
+### build the entire project
 mvn \
   --no-transfer-progress \
   -Darrow.c.jni.dist.dir="${jni_build_dir}" \
   -Darrow.cpp.build.dir="${jni_build_dir}" \
+  -Darrow.parquet.sdk.directory="${jni_build_dir}/arrow_parquet" \
+  -Darrow.parquet.sdk.skip=false \
   -Papache-release \
   -Parrow-c-data \
   -Parrow-jni \
@@ -70,7 +72,7 @@ mvn \
   install
 github_actions_group_end
 github_actions_group_begin "Build docs"
-# build docs
+### build docs
 mvn \
   --no-transfer-progress \
   -Darrow.c.jni.dist.dir="${jni_build_dir}" \
@@ -85,35 +87,16 @@ github_actions_group_end
 popd
 
 github_actions_group_begin "Prepare artifacts"
-# Package the staged Arrow C++ Parquet SDK as platform-classified JARs
+### Maven packages the Linux SDKs; retain the existing macOS distribution artifacts.
 version=$(python3 -c 'import sys, xml.etree.ElementTree as ET; print(ET.parse(sys.argv[1]).getroot().find("{http://maven.apache.org/POM/4.0.0}version").text)' "${source_dir}/pom.xml")
 parquet_artifact="${dist_dir}/arrow-parquet-${version}"
 parquet_dir="${jni_build_dir}/arrow_parquet"
-for platform in linux-x86_64 linux-aarch_64 osx-aarch_64; do
-  cmp "${parquet_dir}/linux-x86_64/ARROW_CPP_REVISION" "${parquet_dir}/${platform}/ARROW_CPP_REVISION"
-  jar cf "${parquet_artifact}-${platform}.jar" -C "${parquet_dir}/${platform}" .
-done
+cmp "${parquet_dir}/linux-x86_64/ARROW_CPP_REVISION" "${parquet_dir}/osx-aarch_64/ARROW_CPP_REVISION"
+jar cf "${parquet_artifact}-osx-aarch_64.jar" -C "${parquet_dir}/osx-aarch_64" .
 jar cf "${parquet_artifact}.jar" \
   -C "${parquet_dir}/linux-x86_64" META-INF \
   -C "${parquet_dir}/linux-x86_64" ARROW_CPP_REVISION
-cat >"${parquet_artifact}.pom" <<EOF
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>org.apache.arrow</groupId>
-  <artifactId>arrow-parquet</artifactId>
-  <version>${version}</version>
-  <packaging>jar</packaging>
-  <name>Arrow Parquet</name>
-  <description>Static Arrow C++ Parquet libraries, headers and pkg-config metadata</description>
-  <licenses>
-    <license>
-      <name>Apache License, Version 2.0</name>
-      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
-    </license>
-  </licenses>
-</project>
-EOF
-# copy all jar, zip and pom files to the distribution folder
+### copy all jar, zip and pom files to the distribution folder
 find ~/.m2/repository/org/apache/arrow \
   "(" \
   -name "*.jar" -o \

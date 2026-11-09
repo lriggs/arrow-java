@@ -26,13 +26,17 @@ github_actions_group_begin "Prepare arguments"
 source_dir=${1}
 arrow_install_dir=${2}
 build_dir=${3}/java_jni
-# The directory where the final binaries will be stored when scripts finish
+### The directory where the final binaries will be stored when scripts finish
 dist_dir=${4}
 prefix_dir="${build_dir}/java-jni"
 github_actions_group_end
 
 github_actions_group_begin "Clear output directories and leftovers"
-rm -rf "${build_dir}"
+case "${ARROW_CLEAN_BUILD:-ON}" in
+ON) rm -rf "${build_dir}" ;;
+OFF) ;;
+*) echo "ARROW_CLEAN_BUILD must be ON or OFF" >&2; exit 1 ;;
+esac
 github_actions_group_end
 
 github_actions_group_begin "Building Arrow Java C Data Interface native library"
@@ -52,6 +56,7 @@ esac
 : "${ARROW_JAVA_BUILD_TESTS:=${ARROW_BUILD_TESTS:-ON}}"
 : "${CMAKE_BUILD_TYPE:=release}"
 read -ra EXTRA_CMAKE_OPTIONS <<<"${JAVA_JNI_CMAKE_ARGS:-}"
+EXTRA_CMAKE_OPTIONS+=("${@:5}")
 cmake \
   -S "${source_dir}" \
   -B "${build_dir}" \
@@ -63,6 +68,7 @@ cmake \
   -DCMAKE_PREFIX_PATH="${arrow_install_dir}" \
   -DCMAKE_INSTALL_PREFIX="${prefix_dir}" \
   -DCMAKE_UNITY_BUILD="${CMAKE_UNITY_BUILD:-OFF}" \
+  -DARROW_USE_CCACHE="${ARROW_USE_CCACHE:-ON}" \
   -DProtobuf_USE_STATIC_LIBS=ON \
   -GNinja \
   "${EXTRA_CMAKE_OPTIONS[@]}"
@@ -80,10 +86,10 @@ github_actions_group_end
 
 github_actions_group_begin "Copying artifacts"
 mkdir -p "${dist_dir}"
-# For Windows. *.dll are installed into bin/ on Windows.
+### For Windows. *.dll are installed into bin/ on Windows.
 if [ -d "${prefix_dir}/bin" ]; then
-  mv "${prefix_dir}"/bin/* "${dist_dir}"/
+  cp -R "${prefix_dir}/bin/." "${dist_dir}/"
 else
-  mv "${prefix_dir}"/lib/* "${dist_dir}"/
+  cp -R "${prefix_dir}/lib/." "${dist_dir}/"
 fi
 github_actions_group_end

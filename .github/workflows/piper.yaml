@@ -42,7 +42,8 @@ jobs:
             liblz4-dev \
             openjdk-17-jdk \
             perl \
-            zip unzip tar pkg-config
+            zip unzip tar pkg-config \
+            libxml2-utils jq rsync
           curl -LsSf https://astral.sh/uv/0.12.9/install.sh | sh
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
@@ -118,8 +119,8 @@ jobs:
           uv venv --python 3.11 --seed /tmp/archery-venv
           echo "/tmp/archery-venv/bin" >> $GITHUB_PATH
 
-      - name: Test artifact versioning
-        run: python -B -m unittest discover -s ci/scripts/tests -p 'test_arrow_artifact_version.py' -v
+      - name: Test SDK packaging and dependency discovery
+        run: python -B -m unittest discover -s ci/scripts/tests -p 'test_*.py' -v
 
       - name: Build Arrow C++ JNI
         env:
@@ -137,18 +138,22 @@ jobs:
             $GITHUB_WORKSPACE/build \
             $GITHUB_WORKSPACE/dist
 
-      - name: Verify JNI artifacts
+      - name: Verify JNI and SDK artifacts
         shell: bash
         run: |
           test -s dist/arrow_cdata_jni/${{ matrix.arch }}/libarrow_cdata_jni.so
           test -s dist/arrow_dataset_jni/${{ matrix.arch }}/libarrow_dataset_jni.so
           test -s dist/arrow_orc_jni/${{ matrix.arch }}/libarrow_orc_jni.so
           test -s dist/gandiva_jni/${{ matrix.arch }}/libgandiva_jni.so
+          test -s dist/arrow_parquet/linux-${{ matrix.arch }}/ARROW_CPP_REVISION
+          test -s dist/arrow_parquet/linux-${{ matrix.arch }}/lib/libarrow.a
+          test -s dist/arrow_parquet/linux-${{ matrix.arch }}/lib/libparquet.a
+          test -s dist/arrow_parquet/linux-${{ matrix.arch }}/lib/pkgconfig/arrow-parquet.pc
 
       - name: Record native source revision
         run: git -C arrow rev-parse HEAD > dist/ARROW_CPP_REVISION
 
-      - name: Upload JNI artifacts
+      - name: Upload JNI and SDK artifacts
         uses: actions/upload-artifact@v3
         with:
           name: jni-libs-linux-${{ matrix.arch }}

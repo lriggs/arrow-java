@@ -814,6 +814,7 @@ under the License.
         <module>gandiva</module>
         <module>dataset</module>
         <module>c</module>
+        <module>parquet-sdk</module>
       </modules>
     </profile>
 

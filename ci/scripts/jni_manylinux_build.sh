@@ -17,8 +17,8 @@
 # specific language governing permissions and limitations
 # under the License.
 
-# This script is like java_jni_build.sh, but is meant for release artifacts
-# and hardcodes assumptions about the environment it is being run in.
+### This script is like java_jni_build.sh, but is meant for release artifacts
+### and hardcodes assumptions about the environment it is being run in.
 
 set -euo pipefail
 
@@ -45,7 +45,7 @@ github_actions_group_begin "Prepare arguments"
 source_dir="$(cd "${1}" && pwd)"
 arrow_dir="$(cd "${2}" && pwd)"
 build_dir="${3}"
-# The directory where the final binaries will be stored when scripts finish
+### The directory where the final binaries will be stored when scripts finish
 dist_dir="${4}"
 github_actions_group_end
 
@@ -74,6 +74,8 @@ github_actions_group_begin "Building Arrow C++ libraries"
 : "${VCPKG_FEATURE_FLAGS:=-manifests}"
 : "${VCPKG_TARGET_TRIPLET:=${VCPKG_DEFAULT_TRIPLET:-x64-linux-static-release}}"
 export VCPKG_TARGET_TRIPLET
+### Arrow records static dependencies in its .pc files during configuration.
+export PKG_CONFIG_PATH="${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
 export ARROW_BUILD_TESTS=OFF
 

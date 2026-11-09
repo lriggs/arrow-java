@@ -13,7 +13,7 @@ runs:
     - name: Write maven.config for CI
       shell: bash
       run: |
-        printf -- "-Parrow-jni,arrow-c-data\n-T1.5C\n-Darrow.cpp.build.dir=${GITHUB_WORKSPACE}/dist\n-Darrow.c.jni.dist.dir=${GITHUB_WORKSPACE}/dist\n" > .mvn/maven.config
+        printf -- "-Parrow-jni,arrow-c-data\n-T1.5C\n-Darrow.cpp.build.dir=${GITHUB_WORKSPACE}/dist\n-Darrow.c.jni.dist.dir=${GITHUB_WORKSPACE}/dist\n-Darrow.parquet.sdk.directory=${GITHUB_WORKSPACE}/dist/arrow_parquet\n-Darrow.parquet.sdk.skip=false\n" > .mvn/maven.config
         cat .mvn/maven.config
 
     - name: Cache Maven local repo
@@ -35,7 +35,7 @@ runs:
         name: jni-libs-linux-aarch_64
         path: dist-aarch_64
 
-    - name: Merge and verify JNI artifacts
+    - name: Merge and verify JNI and SDK artifacts
       shell: bash
       run: |
         mkdir -p dist
@@ -50,6 +50,14 @@ runs:
         test -s dist/arrow_dataset_jni/aarch_64/libarrow_dataset_jni.so
         test -s dist/arrow_orc_jni/aarch_64/libarrow_orc_jni.so
         test -s dist/gandiva_jni/aarch_64/libgandiva_jni.so
+
+        for platform in linux-x86_64 linux-aarch_64; do
+          test -s dist/arrow_parquet/${platform}/ARROW_CPP_REVISION
+          test -s dist/arrow_parquet/${platform}/lib/libarrow.a
+          test -s dist/arrow_parquet/${platform}/lib/libparquet.a
+          test -s dist/arrow_parquet/${platform}/lib/pkgconfig/arrow-parquet.pc
+        done
+        cmp dist/arrow_parquet/linux-x86_64/ARROW_CPP_REVISION dist/arrow_parquet/linux-aarch_64/ARROW_CPP_REVISION
 
     - name: Set the source-aware reactor version
       shell: bash
