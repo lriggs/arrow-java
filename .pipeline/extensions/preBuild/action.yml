@@ -5,7 +5,7 @@ runs:
     - name: Provide a real user for the mavenBuild container
       shell: bash
       run: |
-        # fake passwd/group entry for container UID 1000, mounted in config.yaml, needed for tests
+        ### fake passwd/group entry for container UID 1000, mounted in config.yaml, needed for tests
         printf 'maven:x:1000:1000:CI Build User:/tmp:/bin/bash\n' > /tmp/arrow-ci-passwd
         printf 'maven:x:1000:\n' > /tmp/arrow-ci-group
         cat /tmp/arrow-ci-passwd
@@ -50,3 +50,28 @@ runs:
         test -s dist/arrow_dataset_jni/aarch_64/libarrow_dataset_jni.so
         test -s dist/arrow_orc_jni/aarch_64/libarrow_orc_jni.so
         test -s dist/gandiva_jni/aarch_64/libgandiva_jni.so
+
+    - name: Set the source-aware reactor version
+      shell: bash
+      run: |
+        version=$(bash ci/scripts/arrow_artifact_version.sh "$GITHUB_WORKSPACE" \
+          "$GITHUB_WORKSPACE/dist-x86_64/ARROW_CPP_REVISION" \
+          "$GITHUB_WORKSPACE/dist-aarch_64/ARROW_CPP_REVISION")
+        settings="$RUNNER_TEMP/arrow-version-settings.xml"
+        curl -fsSL https://int.repositories.cloud.sap/artifactory/build-releases/settings.xml -o "$settings"
+        docker run --rm --user 1000:1000 \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
+          -v /tmp/arrow-ci-passwd:/etc/passwd:ro \
+          -v /tmp/arrow-ci-group:/etc/group:ro \
+          -v "$settings:/tmp/arrow-version-settings.xml:ro" \
+          public.int.repositories.cloud.sap/maven:3.8-sapmachine-17 \
+          mvn -B -ntp -gs /tmp/arrow-version-settings.xml \
+          -Dmaven.repo.local="$GITHUB_WORKSPACE/.m2" versions:set \
+          -DnewVersion="$version" -DprocessAllModules=true -DgenerateBackupPoms=false
+        echo "Arrow artifact version: $version" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Record the chosen version in Piper
+      uses: piper/piper-action@v1
+      with:
+        step-name: artifactPrepareVersion
+        flags: --versioningType library

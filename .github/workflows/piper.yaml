@@ -118,6 +118,9 @@ jobs:
           uv venv --python 3.11 --seed /tmp/archery-venv
           echo "/tmp/archery-venv/bin" >> $GITHUB_PATH
 
+      - name: Test artifact versioning
+        run: python -B -m unittest discover -s ci/scripts/tests -p 'test_arrow_artifact_version.py' -v
+
       - name: Build Arrow C++ JNI
         env:
           VCPKG_ROOT: /opt/vcpkg
@@ -141,6 +144,9 @@ jobs:
           test -s dist/arrow_dataset_jni/${{ matrix.arch }}/libarrow_dataset_jni.so
           test -s dist/arrow_orc_jni/${{ matrix.arch }}/libarrow_orc_jni.so
           test -s dist/gandiva_jni/${{ matrix.arch }}/libgandiva_jni.so
+
+      - name: Record native source revision
+        run: git -C arrow rev-parse HEAD > dist/ARROW_CPP_REVISION
 
       - name: Upload JNI artifacts
         uses: actions/upload-artifact@v3

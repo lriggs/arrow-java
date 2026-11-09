@@ -8,14 +8,19 @@ general:
   vaultNamespace: 'ies/hyperspace/pipelines'
   nativeBuild: true
 stages:
+  Build:
+    ### The Build stage's preBuild extension prepares the complete Arrow version in the Maven reactor.
+    ### It invokes artifactPrepareVersion in library mode to record that version without changing it.
+    ### Disable GPP's automatic invocation: PR runs would force cloud_noTag and append another timestamp.
+    artifactPrepareVersion: false
   Release:
     sapDownloadArtifact: false
   Post:
-    # Secret rotation handled by Hyperspace Portal, enabling it back might cause unintended behavior
+    ### Secret rotation handled by Hyperspace Portal, enabling it back might cause unintended behavior
     vaultRotateSecretId: false
 steps:
   artifactPrepareVersion:
-    versioningType: 'cloud_noTag'
+    versioningType: 'library'
     includeCommitId: false
   sapCallStagingService:
     url: 'https://staging.repositories.cloud.sap/stage/api'

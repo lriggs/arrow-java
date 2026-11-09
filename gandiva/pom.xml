@@ -80,6 +80,7 @@ under the License.
         <directory>${arrow.cpp.build.dir}</directory>
         <includes>
           <include>**/*gandiva_jni.*</include>
+          <include>ARROW_CPP_REVISION</include>
         </includes>
       </resource>
     </resources>
