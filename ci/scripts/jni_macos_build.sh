@@ -178,25 +178,14 @@ cmake \
   -DCMAKE_INSTALL_PREFIX="${install_dir}" \
   -DCMAKE_UNITY_BUILD="${CMAKE_UNITY_BUILD}" \
   -DGTest_SOURCE=BUNDLED \
-<<<<<<< HEAD
   -Dlz4_SOURCE=BUNDLED \
   -Dsimdjson_SOURCE=BUNDLED \
   -Duriparser_SOURCE=BUNDLED \
-  "${llvm_dir_arg}" \
-  "${osx_sysroot_arg}" \
-  "${gandiva_cxx_flags}" \
   -DPARQUET_BUILD_EXAMPLES=OFF \
   -DPARQUET_BUILD_EXECUTABLES=OFF \
   -DPARQUET_REQUIRE_ENCRYPTION=OFF \
-  "${re2_source_arg}" \
   "${absl_source_arg}" \
   ${protobuf_args[@]+"${protobuf_args[@]}"} \
-  -GNinja
-cmake --build "${build_dir}/cpp" --target install
-=======
-  -DPARQUET_BUILD_EXAMPLES=OFF \
-  -DPARQUET_BUILD_EXECUTABLES=OFF \
-  -DPARQUET_REQUIRE_ENCRYPTION=OFF \
   "${cpp_cmake_args[@]}" \
   -GNinja
 cmake --build "${build_dir}/cpp" --target install
@@ -209,7 +198,6 @@ if [ ! -d "${build_dir}/cpp/protobuf_fc-install" ] && [ ! -d "${build_dir}/cpp/p
     cmake --build "${build_dir}/cpp" --target protobuf_fc
   fi
 fi
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 github_actions_group_end
 
 if [ "${ARROW_RUN_TESTS:-}" == "ON" ]; then
@@ -229,29 +217,6 @@ if [ "${ARROW_RUN_TESTS:-}" == "ON" ]; then
   github_actions_group_end
 fi
 
-<<<<<<< HEAD
-# Pass paths to dependencies so the JNI build can find them
-# Build up the JNI CMake args based on what's available
-jni_cmake_args="${llvm_dir_arg}"
-
-# Protobuf for the JNI build: the vcpkg one if the C++ build used it. Otherwise
-# Arrow built it via FetchContent; use its build and source trees directly as
-# upstream does (installing it via the protobuf_fc target fails for Protobuf 31,
-# whose install script expects protoc-gen-upb, which is not built).
-# Older Arrow versions used ExternalProject (protobuf_ep-install).
-if [ ${#protobuf_args[@]} -gt 0 ]; then
-  jni_cmake_args="${jni_cmake_args} ${protobuf_args[*]}"
-elif [ -d "${build_dir}/cpp/_deps/protobuf-src" ]; then
-  jni_cmake_args="${jni_cmake_args} -DProtobuf_ROOT=${build_dir}/cpp/_deps/protobuf-build"
-  jni_cmake_args="${jni_cmake_args} -DProtobuf_SRC_ROOT_FOLDER=${build_dir}/cpp/_deps/protobuf-src"
-  # Protobuf 33+ headers include utf8_validity.h from the bundled utf8_range (upstream GH-1408).
-  utf8_range_include_dir="${build_dir}/cpp/_deps/protobuf-src/third_party/utf8_range"
-  if [ -f "${utf8_range_include_dir}/utf8_validity.h" ]; then
-    jni_cmake_args="${jni_cmake_args} -DARROW_JAVA_JNI_UTF8_RANGE_INCLUDE_DIR=${utf8_range_include_dir}"
-  fi
-elif [ -d "${build_dir}/cpp/protobuf_ep-install" ]; then
-  jni_cmake_args="${jni_cmake_args} -DProtobuf_ROOT=${build_dir}/cpp/protobuf_ep-install"
-=======
 ### Pass paths to dependencies so the JNI build can find them
 ### Build up the JNI CMake args based on what's available
 jni_cmake_args=()
@@ -260,7 +225,6 @@ if [ -n "${llvm_dir_arg}" ]; then
 fi
 if [ -n "${VCPKG_ROOT_LOCAL:-}" ]; then
   jni_cmake_args+=("-DCMAKE_PREFIX_PATH=${install_dir};${vcpkg_installed}" "-DOPENSSL_ROOT_DIR=${vcpkg_installed}")
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 fi
 
 ### Add Protobuf path if bundled, otherwise CMake will find system Protobuf.
@@ -271,6 +235,12 @@ elif [ -d "${build_dir}/cpp/protobuf_ep-install" ]; then
   jni_cmake_args+=("-DProtobuf_ROOT=${build_dir}/cpp/protobuf_ep-install")
 elif [ -n "${VCPKG_ROOT_LOCAL:-}" ]; then
   jni_cmake_args+=("-DProtobuf_ROOT=${vcpkg_installed}" "-DProtobuf_PROTOC_EXECUTABLE=${vcpkg_installed}/tools/protobuf/protoc")
+fi
+
+### Protobuf 33+ headers include utf8_validity.h from the bundled utf8_range (upstream GH-1408).
+utf8_range_include_dir="${build_dir}/cpp/_deps/protobuf-src/third_party/utf8_range"
+if [ -f "${utf8_range_include_dir}/utf8_validity.h" ]; then
+  jni_cmake_args+=("-DARROW_JAVA_JNI_UTF8_RANGE_INCLUDE_DIR=${utf8_range_include_dir}")
 fi
 
 ### RE2 path for the JNI build - prefer vcpkg's RE2 if we used it for the C++ build,
@@ -284,30 +254,18 @@ elif [ -d "${build_dir}/cpp/re2_ep-install" ]; then
   jni_cmake_args+=("-Dre2_ROOT=${build_dir}/cpp/re2_ep-install")
 fi
 
-<<<<<<< HEAD
-# Point the JNI build at the same Abseil the C++ build used. With bundled
-# Protobuf, its headers need the bundled Abseil headers (see upstream GH-1242).
+### Point the JNI build at the same Abseil the C++ build used. With bundled
+### Protobuf, its headers need the bundled Abseil headers (see upstream GH-1242).
 if [ "${absl_source_arg}" != "-Dabsl_SOURCE=BUNDLED" ]; then
-  jni_cmake_args="${jni_cmake_args} ${absl_source_arg}"
+  jni_cmake_args+=("${absl_source_arg}")
 elif [ -d "${build_dir}/cpp/_deps/absl-src/absl" ]; then
-  jni_cmake_args="${jni_cmake_args} -DARROW_JAVA_JNI_ABSL_INCLUDE_DIR=${build_dir}/cpp/_deps/absl-src"
+  jni_cmake_args+=("-DARROW_JAVA_JNI_ABSL_INCLUDE_DIR=${build_dir}/cpp/_deps/absl-src")
 fi
 
-export JAVA_JNI_CMAKE_ARGS="${jni_cmake_args}"
-=======
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 "${source_dir}/ci/scripts/jni_build.sh" \
   "${source_dir}" \
   "${install_dir}" \
   "${build_dir}" \
-<<<<<<< HEAD
-  "${dist_dir}"
-"${source_dir}/ci/scripts/arrow_parquet_package.sh" \
-  "${arrow_dir}" \
-  "${install_dir}" \
-  "${dist_dir}" \
-  "${VCPKG_ROOT_LOCAL:+${VCPKG_ROOT_LOCAL}/installed/${vcpkg_triplet}/lib/pkgconfig}"
-=======
   "${dist_dir}" \
   "${jni_cmake_args[@]}"
 if [ "${ARROW_PARQUET}" = ON ]; then
@@ -317,7 +275,6 @@ if [ "${ARROW_PARQUET}" = ON ]; then
     "${dist_dir}" \
     "${VCPKG_ROOT_LOCAL:+${VCPKG_ROOT_LOCAL}/installed/${vcpkg_triplet}/lib/pkgconfig}"
 fi
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 
 if [ "${ARROW_USE_CCACHE}" == "ON" ]; then
   github_actions_group_begin "ccache statistics after build"
