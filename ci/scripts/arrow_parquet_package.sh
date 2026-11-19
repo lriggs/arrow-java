@@ -17,18 +17,6 @@
 # specific language governing permissions and limitations
 # under the License.
 
-<<<<<<< HEAD
-# Stages the static Arrow C++ Parquet libraries, headers and pkg-config
-# metadata of an Arrow C++ installation into
-# <dist_dir>/arrow_parquet/<os>-<arch>, then links and runs a smoke test
-# against the staged package.
-#
-# Usage: arrow_parquet_package.sh <arrow_dir> <arrow_install_dir> <dist_dir> [<pkgconfig_dir>]
-#   arrow_dir          Arrow source checkout (LICENSE.txt, NOTICE.txt, git revision)
-#   arrow_install_dir  Arrow C++ installation prefix
-#   dist_dir           Directory that receives arrow_parquet/<os>-<arch>
-#   pkgconfig_dir      Optional pkg-config directory of external dependencies (e.g. vcpkg)
-=======
 ### Stages the static Arrow C++ Parquet libraries, headers and pkg-config
 ### metadata of an Arrow C++ installation into
 ### <dist_dir>/arrow_parquet/<os>-<arch>, then links and runs a smoke test
@@ -39,7 +27,6 @@
 ###   arrow_install_dir  Arrow C++ installation prefix
 ###   dist_dir           Directory that receives arrow_parquet/<os>-<arch>
 ###   pkgconfig_dir      Optional pkg-config directory of external dependencies (e.g. vcpkg)
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 
 set -euo pipefail
 
@@ -81,7 +68,6 @@ fi
 PKG_CONFIG_PATH="$(dirname "${parquet_metadata}"):${dependency_pkgconfig_dir:+${dependency_pkgconfig_dir}:}${PKG_CONFIG_PATH:-}"
 export PKG_CONFIG_PATH
 packages=(parquet arrow-compute)
-<<<<<<< HEAD
 # Without an external dependency installation, Arrow bundles these into
 # libarrow_bundled_dependencies.a; probing would pick up unrelated host copies.
 # Even with one, skip each dependency Arrow bundled (e.g. simdjson on macOS,
@@ -100,18 +86,11 @@ if [ -n "${dependency_pkgconfig_dir}" ]; then
     if [[ ";${bundled_libs};" == *";${bundled_target};"* ]]; then
       continue
     fi
-=======
-### Without an external dependency installation, Arrow bundles these into
-### libarrow_bundled_dependencies.a; probing would pick up unrelated host copies.
-if [ -n "${dependency_pkgconfig_dir}" ]; then
-  for dependency in re2 thrift liblz4 libzstd libutf8proc; do
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
     if pkg-config --exists "${dependency}"; then
       packages+=("${dependency}")
     fi
   done
 fi
-<<<<<<< HEAD
 # Assign before splitting so that a pkg-config failure stops the script.
 library_flags=$(pkg-config --static --libs-only-L "${packages[@]}")
 read -ra library_dirs <<<"${library_flags}"
@@ -119,9 +98,6 @@ library_flags=$(pkg-config --static --libs "${packages[@]}")
 read -ra libraries <<<"${library_flags}"
 cpp_version=$(pkg-config --modversion parquet)
 
-# Copy every static archive into the package and keep only system libraries
-# as external link dependencies.
-=======
 ### Decode pkg-config escaping without evaluating its output as shell code.
 smoke_dir=$(mktemp -d)
 trap 'rm -rf "${smoke_dir}"' EXIT
@@ -143,7 +119,6 @@ cpp_version=$(pkg-config --modversion parquet)
 
 ### Copy every static archive into the package and keep only system libraries
 ### as external link dependencies.
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 link_flags=()
 for flag in "${libraries[@]}"; do
   case "${flag}" in
@@ -191,22 +166,14 @@ includedir=\${prefix}/include
 Name: Arrow Parquet
 Description: Static Arrow C++ Parquet libraries (C++20)
 Version: ${cpp_version}
-<<<<<<< HEAD
 Libs: -L\${libdir} ${link_flags[*]}
 Cflags: -I\${includedir} -DARROW_STATIC -DARROW_COMPUTE_STATIC -DPARQUET_STATIC
-=======
-Libs: -L"\${libdir}" ${link_flags[*]}
-Cflags: -I"\${includedir}" -DARROW_STATIC -DARROW_COMPUTE_STATIC -DPARQUET_STATIC
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 EOF
 github_actions_group_end
 
 github_actions_group_begin "Verify Arrow Parquet package"
-<<<<<<< HEAD
 smoke_dir=$(mktemp -d)
 trap 'rm -rf "${smoke_dir}"' EXIT
-=======
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 cat >"${smoke_dir}/smoke.cc" <<'EOF'
 #include <arrow/api.h>
 #include <arrow/compute/initialize.h>
@@ -233,19 +200,12 @@ int main() {
   }
 }
 EOF
-<<<<<<< HEAD
-# Resolve flags only from the staged package to prove it is self-contained.
-smoke_flags=$(PKG_CONFIG_PATH='' PKG_CONFIG_LIBDIR="${package_dir}/lib/pkgconfig" \
-  pkg-config --cflags --libs arrow-parquet)
-read -ra smoke_options <<<"${smoke_flags}"
-=======
 ### Resolve flags only from the staged package to prove it is self-contained.
 ### Use the real prefix: pkgconf can pre-escape pcfiledir before expanding quotes.
 smoke_flags=$(PKG_CONFIG_PATH='' PKG_CONFIG_LIBDIR="${package_dir}/lib/pkgconfig" \
   pkg-config --define-variable="prefix=${package_dir}" --cflags --libs arrow-parquet)
 parse_flags "${smoke_flags}"
 smoke_options=("${pkg_config_options[@]}")
->>>>>>> fb0906491 (BDX-1692: Publish Linux Parquet SDKs and support local macOS builds (#11))
 "${cxx}" -std=c++20 "${smoke_dir}/smoke.cc" "${smoke_options[@]}" -o "${smoke_dir}/smoke"
 "${smoke_dir}/smoke"
 github_actions_group_end
