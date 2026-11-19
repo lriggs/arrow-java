@@ -166,8 +166,8 @@ includedir=\${prefix}/include
 Name: Arrow Parquet
 Description: Static Arrow C++ Parquet libraries (C++20)
 Version: ${cpp_version}
-Libs: -L\${libdir} ${link_flags[*]}
-Cflags: -I\${includedir} -DARROW_STATIC -DARROW_COMPUTE_STATIC -DPARQUET_STATIC
+Libs: -L"\${libdir}" ${link_flags[*]}
+Cflags: -I"\${includedir}" -DARROW_STATIC -DARROW_COMPUTE_STATIC -DPARQUET_STATIC
 EOF
 github_actions_group_end
 
