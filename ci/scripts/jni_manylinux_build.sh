@@ -101,6 +101,8 @@ cmake \
   -DORC_SOURCE=BUNDLED \
   -DARROW_GANDIVA_PC_CXX_FLAGS="${gandiva_pc_cxx_flags}" \
   -Dlz4_SOURCE=BUNDLED \
+  -Dsimdjson_SOURCE=BUNDLED \
+  -Duriparser_SOURCE=BUNDLED \
   -DCMAKE_INSTALL_PREFIX="${install_dir}" \
   -DProtobuf_PROTOC_EXECUTABLE="${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/tools/protobuf/protoc" \
   -DPROTOBUF_PROTOC_EXECUTABLE="${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/tools/protobuf/protoc"
