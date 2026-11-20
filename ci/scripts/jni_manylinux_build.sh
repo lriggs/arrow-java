@@ -104,6 +104,7 @@ cmake \
   -Dsimdjson_SOURCE=BUNDLED \
   -Duriparser_SOURCE=BUNDLED \
   -Dxsimd_SOURCE=BUNDLED \
+  -Dutf8proc_SOURCE=BUNDLED \
   -DCMAKE_INSTALL_PREFIX="${install_dir}" \
   -DProtobuf_PROTOC_EXECUTABLE="${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/tools/protobuf/protoc" \
   -DPROTOBUF_PROTOC_EXECUTABLE="${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}/tools/protobuf/protoc"
