@@ -27,4 +27,7 @@ open module org.apache.arrow.gandiva {
   requires org.apache.arrow.vector;
 
   uses org.apache.arrow.gandiva.evaluator.GandivaCapabilityProvider;
+
+  provides org.apache.arrow.gandiva.evaluator.GandivaCapabilityProvider with
+      org.apache.arrow.gandiva.evaluator.ManifestGandivaCapabilityProvider;
 }
