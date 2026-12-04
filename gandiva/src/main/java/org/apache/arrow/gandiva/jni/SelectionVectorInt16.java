@@ -14,12 +14,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.arrow.gandiva.evaluator;
+package org.apache.arrow.gandiva.jni;
 
-/** JNI Adapter used to get supported types and functions from Gandiva. */
-class ExpressionRegistryJniHelper {
+import org.apache.arrow.gandiva.ipc.GandivaTypes.SelectionVectorType;
+import org.apache.arrow.memory.ArrowBuf;
 
-  native byte[] getGandivaSupportedDataTypes();
+/** Selection vector with records of arrow type INT16. */
+public class SelectionVectorInt16 extends SelectionVector {
 
-  native byte[] getGandivaSupportedFunctions();
+  public SelectionVectorInt16(ArrowBuf buffer) {
+    super(buffer);
+  }
+
+  @Override
+  public int getRecordSize() {
+    return 2;
+  }
+
+  @Override
+  public SelectionVectorType getType() {
+    return SelectionVectorType.SV_INT16;
+  }
+
+  @Override
+  public int getIndex(int index) {
+    checkReadBounds(index);
+
+    char value = getBuffer().getChar(index * getRecordSize());
+    return (int) value;
+  }
 }

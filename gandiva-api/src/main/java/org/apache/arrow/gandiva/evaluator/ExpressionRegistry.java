@@ -19,7 +19,9 @@ package org.apache.arrow.gandiva.evaluator;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.protobuf.InvalidProtocolBufferException;
+import java.util.Iterator;
 import java.util.List;
+import java.util.ServiceLoader;
 import java.util.Set;
 import org.apache.arrow.gandiva.exceptions.GandivaException;
 import org.apache.arrow.gandiva.ipc.GandivaTypes;
@@ -35,6 +37,10 @@ import org.apache.arrow.vector.types.pojo.ArrowType;
 
 /**
  * Used to get the functions and data types supported by Gandiva. All types are in Arrow namespace.
+ *
+ * <p>The capability descriptors are supplied by a {@link GandivaCapabilityProvider} discovered via
+ * {@link ServiceLoader}, so this class decodes them without depending on the native library
+ * directly. The native provider ships in the {@code arrow-gandiva} (jni) module.
  */
 public class ExpressionRegistry {
 
@@ -57,24 +63,43 @@ public class ExpressionRegistry {
   }
 
   /**
-   * Returns a singleton instance of the class.
+   * Returns a singleton instance of the class, populated from the discovered {@link
+   * GandivaCapabilityProvider}.
    *
    * @return singleton instance
-   * @throws GandivaException if error in Gandiva Library integration.
+   * @throws GandivaException if no provider is available or its descriptors cannot be parsed.
    */
   public static ExpressionRegistry getInstance() throws GandivaException {
     if (INSTANCE == null) {
       synchronized (ExpressionRegistry.class) {
         if (INSTANCE == null) {
-          // ensure library is setup.
-          JniLoader.getInstance();
-          Set<ArrowType> typesFromGandiva = getSupportedTypesFromGandiva();
-          Set<FunctionSignature> functionsFromGandiva = getSupportedFunctionsFromGandiva();
-          INSTANCE = new ExpressionRegistry(typesFromGandiva, functionsFromGandiva);
+          GandivaCapabilityProvider provider = loadProvider();
+          try {
+            Set<ArrowType> typesFromGandiva =
+                decodeSupportedTypes(provider.getSupportedDataTypes());
+            Set<FunctionSignature> functionsFromGandiva =
+                decodeSupportedFunctions(provider.getSupportedFunctions());
+            INSTANCE = new ExpressionRegistry(typesFromGandiva, functionsFromGandiva);
+          } catch (InvalidProtocolBufferException e) {
+            throw new GandivaException("Could not parse Gandiva capability descriptors.", e);
+          }
         }
       }
     }
     return INSTANCE;
+  }
+
+  private static GandivaCapabilityProvider loadProvider() throws GandivaException {
+    Iterator<GandivaCapabilityProvider> providers =
+        ServiceLoader.load(
+                GandivaCapabilityProvider.class, ExpressionRegistry.class.getClassLoader())
+            .iterator();
+    if (!providers.hasNext()) {
+      throw new GandivaException(
+          "No GandivaCapabilityProvider found on the classpath. Add the arrow-gandiva (native) "
+              + "module, or another provider, to enumerate Gandiva capabilities.");
+    }
+    return providers.next();
   }
 
   public Set<FunctionSignature> getSupportedFunctions() {
@@ -85,44 +110,31 @@ public class ExpressionRegistry {
     return supportedTypes;
   }
 
-  private static Set<ArrowType> getSupportedTypesFromGandiva() throws GandivaException {
+  static Set<ArrowType> decodeSupportedTypes(byte[] gandivaSupportedDataTypes)
+      throws InvalidProtocolBufferException {
     Set<ArrowType> supportedTypes = Sets.newHashSet();
-    try {
-      byte[] gandivaSupportedDataTypes =
-          new ExpressionRegistryJniHelper().getGandivaSupportedDataTypes();
-      GandivaDataTypes gandivaDataTypes = GandivaDataTypes.parseFrom(gandivaSupportedDataTypes);
-      for (ExtGandivaType type : gandivaDataTypes.getDataTypeList()) {
-        supportedTypes.add(getArrowType(type));
-      }
-    } catch (InvalidProtocolBufferException invalidProtException) {
-      throw new GandivaException("Could not get supported types.", invalidProtException);
+    GandivaDataTypes gandivaDataTypes = GandivaDataTypes.parseFrom(gandivaSupportedDataTypes);
+    for (ExtGandivaType type : gandivaDataTypes.getDataTypeList()) {
+      supportedTypes.add(getArrowType(type));
     }
     return supportedTypes;
   }
 
-  private static Set<FunctionSignature> getSupportedFunctionsFromGandiva() throws GandivaException {
-    Set<FunctionSignature> supportedTypes = Sets.newHashSet();
-    try {
-      byte[] gandivaSupportedFunctions =
-          new ExpressionRegistryJniHelper().getGandivaSupportedFunctions();
-      GandivaFunctions gandivaFunctions = GandivaFunctions.parseFrom(gandivaSupportedFunctions);
-      for (GandivaTypes.FunctionSignature protoFunctionSignature :
-          gandivaFunctions.getFunctionList()) {
-
-        String functionName = protoFunctionSignature.getName();
-        ArrowType returnType = getArrowType(protoFunctionSignature.getReturnType());
-        List<ArrowType> paramTypes = Lists.newArrayList();
-        for (ExtGandivaType type : protoFunctionSignature.getParamTypesList()) {
-          paramTypes.add(getArrowType(type));
-        }
-        FunctionSignature functionSignature =
-            new FunctionSignature(functionName, returnType, paramTypes);
-        supportedTypes.add(functionSignature);
+  static Set<FunctionSignature> decodeSupportedFunctions(byte[] gandivaSupportedFunctions)
+      throws InvalidProtocolBufferException {
+    Set<FunctionSignature> supportedFunctions = Sets.newHashSet();
+    GandivaFunctions gandivaFunctions = GandivaFunctions.parseFrom(gandivaSupportedFunctions);
+    for (GandivaTypes.FunctionSignature protoFunctionSignature :
+        gandivaFunctions.getFunctionList()) {
+      String functionName = protoFunctionSignature.getName();
+      ArrowType returnType = getArrowType(protoFunctionSignature.getReturnType());
+      List<ArrowType> paramTypes = Lists.newArrayList();
+      for (ExtGandivaType type : protoFunctionSignature.getParamTypesList()) {
+        paramTypes.add(getArrowType(type));
       }
-    } catch (InvalidProtocolBufferException invalidProtException) {
-      throw new GandivaException("Could not get supported functions.", invalidProtException);
+      supportedFunctions.add(new FunctionSignature(functionName, returnType, paramTypes));
     }
-    return supportedTypes;
+    return supportedFunctions;
   }
 
   private static ArrowType getArrowType(ExtGandivaType type) {

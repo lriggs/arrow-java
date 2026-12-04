@@ -14,17 +14,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-open module org.apache.arrow.gandiva {
-  exports org.apache.arrow.gandiva.expression;
-  exports org.apache.arrow.gandiva.exceptions;
-  exports org.apache.arrow.gandiva.evaluator;
-  exports org.apache.arrow.gandiva.ipc;
+open module org.apache.arrow.gandiva.jni {
+  exports org.apache.arrow.gandiva.jni;
 
+  requires transitive org.apache.arrow.gandiva;
   requires com.google.common;
   requires com.google.protobuf;
-  requires org.apache.arrow.format;
   requires org.apache.arrow.memory.core;
   requires org.apache.arrow.vector;
   requires org.slf4j;
   requires com.sun.jna;
+
+  provides org.apache.arrow.gandiva.evaluator.GandivaCapabilityProvider with
+      org.apache.arrow.gandiva.jni.NativeGandivaCapabilityProvider;
 }

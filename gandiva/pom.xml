@@ -29,7 +29,7 @@ under the License.
   <artifactId>arrow-gandiva</artifactId>
   <packaging>jar</packaging>
   <name>Arrow Gandiva</name>
-  <description>Java wrappers around the native Gandiva SQL expression compiler.</description>
+  <description>Native Gandiva SQL expression compiler bindings (JNI) and native library payload.</description>
 
   <properties>
     <checkstyle.failOnViolation>true</checkstyle.failOnViolation>
@@ -37,6 +37,11 @@ under the License.
   </properties>
 
   <dependencies>
+    <dependency>
+      <groupId>org.apache.arrow.gandiva</groupId>
+      <artifactId>arrow-gandiva-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.apache.arrow</groupId>
       <artifactId>arrow-memory-core</artifactId>
@@ -83,24 +88,10 @@ under the License.
           <include>ARROW_CPP_REVISION</include>
         </includes>
       </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
     </resources>
-    <plugins>
-      <plugin>
-        <groupId>org.xolstice.maven.plugins</groupId>
-        <artifactId>protobuf-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>src</id>
-            <goals>
-              <goal>compile</goal>
-            </goals>
-            <configuration>
-              <protoSourceRoot>proto</protoSourceRoot>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
   </build>
   <profiles>
     <profile>
