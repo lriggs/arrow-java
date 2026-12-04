@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.arrow.gandiva.evaluator;
+package org.apache.arrow.gandiva.jni;
 
 import java.math.BigDecimal;
 import java.time.Instant;

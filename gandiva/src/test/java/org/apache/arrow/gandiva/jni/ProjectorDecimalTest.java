@@ -14,7 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.arrow.gandiva.evaluator;
+package org.apache.arrow.gandiva.jni;
+import org.apache.arrow.gandiva.evaluator.DecimalTypeUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,7 +45,7 @@ import org.apache.arrow.vector.types.pojo.Field;
 import org.apache.arrow.vector.types.pojo.Schema;
 import org.junit.jupiter.api.Test;
 
-public class ProjectorDecimalTest extends org.apache.arrow.gandiva.evaluator.BaseEvaluatorTest {
+public class ProjectorDecimalTest extends BaseEvaluatorTest {
 
   @Test
   public void test_add() throws GandivaException {
