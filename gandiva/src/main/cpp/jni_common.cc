@@ -36,7 +36,7 @@
 #include <gandiva/selection_vector.h>
 #include <gandiva/tree_expr_builder.h>
 #include <gandiva/types.pb.h>
-#include <org_apache_arrow_gandiva_evaluator_JniWrapper.h>
+#include <org_apache_arrow_gandiva_jni_JniWrapper.h>
 
 #include "config_holder.h"
 #include "env_helper.h"
@@ -90,7 +90,7 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     return JNI_ERR;
   }
   jclass local_configuration_builder_class_ =
-      env->FindClass("org/apache/arrow/gandiva/evaluator/ConfigurationBuilder");
+      env->FindClass("org/apache/arrow/gandiva/jni/ConfigurationBuilder");
   configuration_builder_class_ =
       (jclass)env->NewGlobalRef(local_configuration_builder_class_);
   env->DeleteLocalRef(local_configuration_builder_class_);
@@ -102,16 +102,16 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved) {
   env->DeleteLocalRef(localExceptionClass);
 
   jclass local_expander_class =
-      env->FindClass("org/apache/arrow/gandiva/evaluator/VectorExpander");
+      env->FindClass("org/apache/arrow/gandiva/jni/VectorExpander");
   vector_expander_class_ = (jclass)env->NewGlobalRef(local_expander_class);
   env->DeleteLocalRef(local_expander_class);
 
   vector_expander_method_ = env->GetMethodID(
       vector_expander_class_, "expandOutputVectorAtIndex",
-      "(IJ)Lorg/apache/arrow/gandiva/evaluator/VectorExpander$ExpandResult;");
+      "(IJ)Lorg/apache/arrow/gandiva/jni/VectorExpander$ExpandResult;");
 
   jclass local_expander_ret_class =
-      env->FindClass("org/apache/arrow/gandiva/evaluator/VectorExpander$ExpandResult");
+      env->FindClass("org/apache/arrow/gandiva/jni/VectorExpander$ExpandResult");
   vector_expander_ret_class_ = (jclass)env->NewGlobalRef(local_expander_ret_class);
   env->DeleteLocalRef(local_expander_ret_class);
 
@@ -601,7 +601,7 @@ void releaseProjectorInput(jbyteArray schema_arr, jbyte* schema_bytes,
   env->ReleaseByteArrayElements(exprs_arr, exprs_bytes, JNI_ABORT);
 }
 
-JNIEXPORT jlong JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_buildProjector(
+JNIEXPORT jlong JNICALL Java_org_apache_arrow_gandiva_jni_JniWrapper_buildProjector(
     JNIEnv* env, jobject obj, jbyteArray schema_arr, jbyteArray exprs_arr,
     jint selection_vector_type, jlong configuration_id) {
   jlong module_id = 0LL;
@@ -763,7 +763,7 @@ Status JavaResizableBuffer::Resize(const int64_t new_size, bool shrink_to_fit) {
   }
 
 JNIEXPORT void JNICALL
-Java_org_apache_arrow_gandiva_evaluator_JniWrapper_evaluateProjector(
+Java_org_apache_arrow_gandiva_jni_JniWrapper_evaluateProjector(
     JNIEnv* env, jobject object, jobject jexpander, jlong module_id, jint num_rows,
     jlongArray buf_addrs, jlongArray buf_sizes, jint sel_vec_type, jint sel_vec_rows,
     jlong sel_vec_addr, jlong sel_vec_size, jlongArray out_buf_addrs,
@@ -890,7 +890,7 @@ Java_org_apache_arrow_gandiva_evaluator_JniWrapper_evaluateProjector(
   }
 }
 
-JNIEXPORT void JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_closeProjector(
+JNIEXPORT void JNICALL Java_org_apache_arrow_gandiva_jni_JniWrapper_closeProjector(
     JNIEnv* env, jobject cls, jlong module_id) {
   projector_modules_.Erase(module_id);
 }
@@ -902,7 +902,7 @@ void releaseFilterInput(jbyteArray schema_arr, jbyte* schema_bytes,
   env->ReleaseByteArrayElements(condition_arr, condition_bytes, JNI_ABORT);
 }
 
-JNIEXPORT jlong JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_buildFilter(
+JNIEXPORT jlong JNICALL Java_org_apache_arrow_gandiva_jni_JniWrapper_buildFilter(
     JNIEnv* env, jobject obj, jbyteArray schema_arr, jbyteArray condition_arr,
     jlong configuration_id) {
   jlong module_id = 0LL;
@@ -977,7 +977,7 @@ err_out:
   return module_id;
 }
 
-JNIEXPORT jint JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_evaluateFilter(
+JNIEXPORT jint JNICALL Java_org_apache_arrow_gandiva_jni_JniWrapper_evaluateFilter(
     JNIEnv* env, jobject cls, jlong module_id, jint num_rows, jlongArray buf_addrs,
     jlongArray buf_sizes, jint jselection_vector_type, jlong out_buf_addr,
     jlong out_buf_size) {
@@ -1053,7 +1053,7 @@ JNIEXPORT jint JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_evalua
   }
 }
 
-JNIEXPORT void JNICALL Java_org_apache_arrow_gandiva_evaluator_JniWrapper_closeFilter(
+JNIEXPORT void JNICALL Java_org_apache_arrow_gandiva_jni_JniWrapper_closeFilter(
     JNIEnv* env, jobject cls, jlong module_id) {
   filter_modules_.Erase(module_id);
 }

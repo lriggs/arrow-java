@@ -21,19 +21,19 @@
 
 #include "config_holder.h"
 #include "env_helper.h"
-#include "org_apache_arrow_gandiva_evaluator_ConfigurationBuilder.h"
+#include "org_apache_arrow_gandiva_jni_ConfigurationBuilder.h"
 
 using gandiva::ConfigHolder;
 using gandiva::Configuration;
 using gandiva::ConfigurationBuilder;
 
 /*
- * Class:     org_apache_arrow_gandiva_evaluator_ConfigBuilder
+ * Class:     org_apache_arrow_gandiva_jni_ConfigBuilder
  * Method:    buildConfigInstance
  * Signature: (ZZ)J
  */
 JNIEXPORT jlong JNICALL
-Java_org_apache_arrow_gandiva_evaluator_ConfigurationBuilder_buildConfigInstance(
+Java_org_apache_arrow_gandiva_jni_ConfigurationBuilder_buildConfigInstance(
     JNIEnv* env, jobject configuration, jboolean optimize, jboolean target_host_cpu) {
   ConfigurationBuilder configuration_builder;
   std::shared_ptr<Configuration> config = configuration_builder.build();
@@ -43,12 +43,12 @@ Java_org_apache_arrow_gandiva_evaluator_ConfigurationBuilder_buildConfigInstance
 }
 
 /*
- * Class:     org_apache_arrow_gandiva_evaluator_ConfigBuilder
+ * Class:     org_apache_arrow_gandiva_jni_ConfigBuilder
  * Method:    releaseConfigInstance
  * Signature: (J)V
  */
 JNIEXPORT void JNICALL
-Java_org_apache_arrow_gandiva_evaluator_ConfigurationBuilder_releaseConfigInstance(
+Java_org_apache_arrow_gandiva_jni_ConfigurationBuilder_releaseConfigInstance(
     JNIEnv* env, jobject configuration, jlong config_id) {
   ConfigHolder::MapErase(config_id);
 }

@@ -21,7 +21,7 @@
 #include <gandiva/arrow.h>
 #include <gandiva/expression_registry.h>
 #include <gandiva/types.pb.h>
-#include <org_apache_arrow_gandiva_evaluator_ExpressionRegistryJniHelper.h>
+#include <org_apache_arrow_gandiva_jni_ExpressionRegistryJniHelper.h>
 
 using gandiva::DataTypePtr;
 using gandiva::ExpressionRegistry;
@@ -143,7 +143,7 @@ void ArrowToProtobuf(DataTypePtr type, gandiva::types::ExtGandivaType* gandiva_d
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_org_apache_arrow_gandiva_evaluator_ExpressionRegistryJniHelper_getGandivaSupportedDataTypes(  // NOLINT
+Java_org_apache_arrow_gandiva_jni_ExpressionRegistryJniHelper_getGandivaSupportedDataTypes(  // NOLINT
     JNIEnv* env, jobject types_helper) {
   gandiva::types::GandivaDataTypes gandiva_data_types;
   auto supported_types = ExpressionRegistry::supported_types();
@@ -165,7 +165,7 @@ Java_org_apache_arrow_gandiva_evaluator_ExpressionRegistryJniHelper_getGandivaSu
  * Signature: ()[B
  */
 JNIEXPORT jbyteArray JNICALL
-Java_org_apache_arrow_gandiva_evaluator_ExpressionRegistryJniHelper_getGandivaSupportedFunctions(  // NOLINT
+Java_org_apache_arrow_gandiva_jni_ExpressionRegistryJniHelper_getGandivaSupportedFunctions(  // NOLINT
     JNIEnv* env, jobject types_helper) {
   ExpressionRegistry expr_registry;
   gandiva::types::GandivaFunctions gandiva_functions;
