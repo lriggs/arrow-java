@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 package org.apache.arrow.gandiva.jni;
-import org.apache.arrow.gandiva.evaluator.DecimalTypeUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.apache.arrow.gandiva.evaluator.DecimalTypeUtil;
 import org.apache.arrow.gandiva.exceptions.GandivaException;
 import org.apache.arrow.gandiva.expression.ExpressionTree;
 import org.apache.arrow.gandiva.expression.TreeBuilder;

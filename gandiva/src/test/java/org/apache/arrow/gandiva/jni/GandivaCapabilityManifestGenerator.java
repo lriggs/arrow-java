@@ -40,8 +40,7 @@ class GandivaCapabilityManifestGenerator {
 
     String outputDir =
         System.getProperty(
-            "gandiva.manifest.outputDir",
-            "../gandiva-api/src/main/resources/gandiva/capability");
+            "gandiva.manifest.outputDir", "../gandiva-api/src/main/resources/gandiva/capability");
     Path dir = Paths.get(outputDir);
     Files.createDirectories(dir);
     Files.write(dir.resolve("supported-functions.pbbin"), functions);

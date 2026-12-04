@@ -18,7 +18,6 @@ open module org.apache.arrow.gandiva.jni {
   exports org.apache.arrow.gandiva.jni;
 
   requires transitive org.apache.arrow.gandiva;
-  requires com.google.common;
   requires com.google.protobuf;
   requires org.apache.arrow.memory.core;
   requires org.apache.arrow.vector;

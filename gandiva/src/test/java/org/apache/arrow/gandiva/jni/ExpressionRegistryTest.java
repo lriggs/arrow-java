@@ -15,14 +15,14 @@
  * limitations under the License.
  */
 package org.apache.arrow.gandiva.jni;
-import org.apache.arrow.gandiva.evaluator.ExpressionRegistry;
-import org.apache.arrow.gandiva.evaluator.FunctionSignature;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.collect.Lists;
 import java.util.Set;
+import org.apache.arrow.gandiva.evaluator.ExpressionRegistry;
+import org.apache.arrow.gandiva.evaluator.FunctionSignature;
 import org.apache.arrow.gandiva.exceptions.GandivaException;
 import org.apache.arrow.vector.types.TimeUnit;
 import org.apache.arrow.vector.types.pojo.ArrowType;
