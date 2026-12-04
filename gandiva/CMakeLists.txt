@@ -21,10 +21,10 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}
                     ${JNI_INCLUDE_DIRS} ${JNI_HEADERS_DIR})
 
 add_jar(arrow_java_jni_gandiva_jar
-        src/main/java/org/apache/arrow/gandiva/evaluator/ConfigurationBuilder.java
-        src/main/java/org/apache/arrow/gandiva/evaluator/JniWrapper.java
-        src/main/java/org/apache/arrow/gandiva/evaluator/ExpressionRegistryJniHelper.java
-        src/main/java/org/apache/arrow/gandiva/exceptions/GandivaException.java
+        src/main/java/org/apache/arrow/gandiva/jni/ConfigurationBuilder.java
+        src/main/java/org/apache/arrow/gandiva/jni/JniWrapper.java
+        src/main/java/org/apache/arrow/gandiva/jni/ExpressionRegistryJniHelper.java
+        ../gandiva-api/src/main/java/org/apache/arrow/gandiva/exceptions/GandivaException.java
         GENERATE_NATIVE_HEADERS
         arrow_java_jni_gandiva_headers)
 
