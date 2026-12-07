@@ -68,6 +68,38 @@ target_link_libraries(arrow_java_jni_gandiva
                       protobuf::libprotobuf
                       Gandiva::gandiva_static)
 
+# Fork-only: generate the Gandiva capability manifest consumed by
+# arrow-gandiva-api's ManifestGandivaCapabilityProvider, so the pure API module
+# can enumerate Gandiva's functions/types without loading the native library.
+# Always runs as part of the native build.
+add_executable(gandiva_manifest_generator
+               src/main/cpp/gandiva_manifest_generator.cc
+               ${GANDIVA_PROTO_OUTPUT_FILES})
+target_include_directories(gandiva_manifest_generator PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+if(ARROW_JAVA_JNI_ABSL_INCLUDE_DIR)
+  target_include_directories(gandiva_manifest_generator SYSTEM
+                             PRIVATE "${ARROW_JAVA_JNI_ABSL_INCLUDE_DIR}")
+endif()
+if(ARROW_JAVA_JNI_UTF8_RANGE_INCLUDE_DIR)
+  target_include_directories(gandiva_manifest_generator SYSTEM
+                             PRIVATE "${ARROW_JAVA_JNI_UTF8_RANGE_INCLUDE_DIR}")
+endif()
+target_link_libraries(gandiva_manifest_generator protobuf::libprotobuf
+                      Gandiva::gandiva_static)
+
+get_filename_component(GANDIVA_MANIFEST_DIR
+                       ${CMAKE_CURRENT_SOURCE_DIR}/../gandiva-api/src/main/resources/gandiva/capability
+                       ABSOLUTE)
+set(GANDIVA_MANIFEST_FILES ${GANDIVA_MANIFEST_DIR}/supported-functions.pbbin
+                           ${GANDIVA_MANIFEST_DIR}/supported-datatypes.pbbin)
+add_custom_command(OUTPUT ${GANDIVA_MANIFEST_FILES}
+                   COMMAND ${CMAKE_COMMAND} -E make_directory ${GANDIVA_MANIFEST_DIR}
+                   COMMAND gandiva_manifest_generator ${GANDIVA_MANIFEST_FILES}
+                   DEPENDS gandiva_manifest_generator
+                   COMMENT "Generating Gandiva capability manifest for arrow-gandiva-api"
+                   VERBATIM)
+add_custom_target(gandiva_capability_manifest ALL DEPENDS ${GANDIVA_MANIFEST_FILES})
+
 # Localize thirdparty symbols using a linker version script. This hides them
 # from the client application. The OS X linker does not support the
 # version-script option.
