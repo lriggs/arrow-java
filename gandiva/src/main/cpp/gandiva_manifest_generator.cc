@@ -185,7 +185,7 @@ int main(int argc, char** argv) {
   ExpressionRegistry registry;
   gandiva::types::GandivaFunctions functions;
   for (auto function = registry.function_signature_begin();
-       function != registry.function_signature_end(); ++function) {
+       function != registry.function_signature_end(); function++) {
     gandiva::types::FunctionSignature* function_signature = functions.add_function();
     function_signature->set_name((*function).base_name());
     ArrowToProtobuf((*function).ret_type(), function_signature->mutable_returntype());
