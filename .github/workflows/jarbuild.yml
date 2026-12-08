@@ -172,6 +172,10 @@ jobs:
         if: success() && github.event_name == 'push' && github.repository == 'apache/arrow-java' && github.ref_name == 'main'
         run: |
           docker compose push vcpkg-jni
+      - name: Include Gandiva capability manifest in the jni artifact
+        run: |
+          mkdir -p jni/gandiva/capability
+          cp gandiva-api/src/main/resources/gandiva/capability/*.pbbin jni/gandiva/capability/
       - name: Compress into single artifact to keep directory structure
         run: tar -cvzf jni-linux-${{ matrix.platform.arch }}.tar.gz jni/
       - name: Upload artifacts
@@ -373,6 +377,10 @@ jobs:
           echo ""
           echo "=== Free disk space at end of build ==="
           df -h /
+      - name: Include Gandiva capability manifest in the jni artifact
+        run: |
+          mkdir -p jni/gandiva/capability
+          cp gandiva-api/src/main/resources/gandiva/capability/*.pbbin jni/gandiva/capability/
       - name: Compress into single artifact to keep directory structure
         run: tar -cvzf jni-macos-${{ matrix.platform.arch }}.tar.gz jni/
       - name: Upload artifacts
