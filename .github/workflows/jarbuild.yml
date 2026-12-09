@@ -174,6 +174,7 @@ jobs:
           docker compose push vcpkg-jni
       - name: Include Gandiva capability manifest in the jni artifact
         run: |
+          sudo chown -R "$(id -u):$(id -g)" jni
           mkdir -p jni/gandiva/capability
           cp gandiva-api/src/main/resources/gandiva/capability/*.pbbin jni/gandiva/capability/
       - name: Compress into single artifact to keep directory structure
